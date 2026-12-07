@@ -1,0 +1,37 @@
+# --- secrets: never commit a key (the signing key lives in ~/secure_boot_keys) ---
+*.pem
+*.key
+*.der
+*.p8
+*.p12
+
+# --- STM32CubeIDE / Eclipse workspace (local, machine-specific) ---
+.metadata/
+.settings/
+*.launch
+
+# --- build outputs ---
+Debug/
+Release/
+*.o
+*.d
+*.su
+*.cyclo
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+
+# --- documentation and learning notes (kept local) ---
+docs/
+
+# --- python ---
+__pycache__/
+*.pyc
+
+# --- editors / OS ---
+.vscode/
+*.swp
+*~
+.DS_Store
