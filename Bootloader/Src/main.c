@@ -44,6 +44,8 @@ int main(void)
             case SB_BAD_SIGNATURE: UART_WRITE_STR("NO APP (bad signature)\r\n");  break;
             case SB_BAD_STACK:     UART_WRITE_STR("NO APP (bad stack)\r\n");      break;
             case SB_BAD_ENTRY:     UART_WRITE_STR("NO APP (bad entry)\r\n");      break;
+            case SB_ROLLBACK:      UART_WRITE_STR("NO APP (rollback)\r\n");       break;
+            case SB_OTP_ERROR:     UART_WRITE_STR("NO APP (otp error)\r\n");      break;
             default:               UART_WRITE_STR("NO APP (unknown status)\r\n"); break;
         }
         for (;;) { }   /* fail closed */

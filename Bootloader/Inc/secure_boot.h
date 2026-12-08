@@ -15,6 +15,8 @@ typedef enum {
     SB_BAD_SIGNATURE,
     SB_BAD_STACK,
     SB_BAD_ENTRY,
+    SB_ROLLBACK,
+    SB_OTP_ERROR,
 } sb_status_t;
 
 sb_status_t secure_boot_verify(uint32_t *stack, uint32_t *entry);

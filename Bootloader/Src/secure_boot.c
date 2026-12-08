@@ -7,6 +7,7 @@
 #include "mbedtls/ecdsa.h"
 #include "mbedtls/ecp.h"
 #include "mbedtls/bignum.h"
+#include "rollback_counter.h"
 
 /* application zone = Secure .ld FLASH: ORIGIN 0x08010000, LENGTH 1728K
  * (sectors 4-21, RM0090 "Flash module organization"); end = start of page A */
@@ -19,8 +20,6 @@
 #define RAM_END   0x20030000u   /* valid initial stack (stack grows down) */
 
 #define HASH_LEN 32u
-
-#define OTP_BLOCK0 0x1FFF7800u
 
 static const firmware_header_t *const header = (const firmware_header_t *)APP_START;
 
@@ -160,6 +159,17 @@ sb_status_t secure_boot_verify(uint32_t *stack, uint32_t *entry)
         return SB_BAD_SIGNATURE;
     }
 
+    /* Place Version verif here so that we are sure the version number is authentificated */
+    uint32_t min_version = rollback_counter_read();
+    UART_WRITE_STR("MIN_VERSION=0x");
+    uart_write_hex32(min_version);
+    UART_WRITE_STR("\r\n");
+
+    if (header->version < min_version)
+    {
+        return SB_ROLLBACK;
+    }
+
     /* the first two words of the application's vector table */
     uint32_t mot1 = *(volatile uint32_t *)APP_VECTORS;          /* initial stack */
     uint32_t mot2 = *(volatile uint32_t *)(APP_VECTORS + 4u);   /* Reset_Handler */
@@ -182,8 +192,15 @@ sb_status_t secure_boot_verify(uint32_t *stack, uint32_t *entry)
         return SB_BAD_ENTRY;
     }
 
+    if(rollback_counter_increase_to(header->version) != 0)
+    {
+        UART_WRITE_STR("failed to update version number\r\n");
+        return SB_OTP_ERROR;
+    }
+
     *stack = mot1;
     *entry = mot2;
+
     return SB_OK;
 }
 
